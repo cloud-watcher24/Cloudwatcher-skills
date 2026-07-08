@@ -30,7 +30,26 @@
             "tool_paths": { "type": "array", "items": { "type": "string" } },
             "chat_or_memory_paths": { "type": "array", "items": { "type": "string" } },
             "existing_harness": { "type": "array", "items": { "type": "string" } },
-            "harness_gaps": { "type": "array", "items": { "type": "string" } }
+            "harness_gaps": { "type": "array", "items": { "type": "string" } },
+            "harness_audit": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Strict harness audit map. Use present, partial, missing, or not_applicable for each area and include evidence/gaps.",
+              "properties": {
+                "input_handling": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] },
+                "context": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] },
+                "prompt": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] },
+                "tool_calling": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] },
+                "planning_orchestration": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] },
+                "memory": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] },
+                "output_validation": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] },
+                "evaluation": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] },
+                "observability": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] },
+                "security": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] },
+                "human_in_loop": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] },
+                "deployment_ops": { "type": "string", "enum": ["present", "partial", "missing", "not_applicable"] }
+              }
+            }
           }
         }
       }

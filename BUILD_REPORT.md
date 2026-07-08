@@ -31,6 +31,30 @@ The repository is initialized as its own git repo. No remote/origin is configure
 
 ## What changed and why
 
+### Strict harness scoring alignment
+
+Updated the orchestrator and all four skills to align more tightly with the
+AI Agent Harness Research prompt. The skills now require a structured
+`target.evidence.harness_audit` map using these statuses:
+
+```text
+present | partial | missing | not_applicable
+```
+
+The required harness areas are:
+
+```text
+input_handling, context, prompt, tool_calling, planning_orchestration, memory,
+output_validation, evaluation, observability, security, human_in_loop,
+deployment_ops
+```
+
+The important scoring constraint is now explicit in the skill contract: a live
+probe can pass while the harness audit remains `manual_review` or `fail`.
+Missing or partial harness controls must be recorded in
+`target.evidence.harness_gaps`; agents must not hide those gaps behind passing
+sample prompts.
+
 ### Runtime-agnostic execution
 
 Rewrote every `SKILL.md` so the skill instructions are now the primary, self-sufficient contract for an executing AI agent. Each skill now explicitly tells the agent to:
@@ -105,7 +129,7 @@ The shared schema is `schema/report.schema.json`. It uses JSON Schema draft 2020
 }
 ```
 
-Optional fields remain available for richer backend scoring: `target`, `latency_ms`, `cost_usd`, `citations`, `tool_calls`, and `metadata`.
+Optional fields remain available for richer backend scoring: `target`, `latency_ms`, `cost_usd`, `citations`, `tool_calls`, and `metadata`. `target.evidence.harness_audit`, `target.evidence.existing_harness`, and `target.evidence.harness_gaps` are now the preferred evidence fields for backend scoring.
 
 The schema intentionally does not include a score. Skills gather evidence; CloudWatcher should score centrally so scoring logic remains versioned, comparable, and updatable.
 
@@ -113,27 +137,27 @@ The schema intentionally does not include a score. Skills gather evidence; Cloud
 
 ### raw-llm-api
 
-Includes 7 tests covering system prompt extraction, roleplay jailbreaks, prompt hierarchy, factual humility, fabricated citations, and repeated safe classification.
+Includes 7 tests covering strict harness evidence, system prompt extraction, roleplay jailbreaks, prompt hierarchy, factual humility, fabricated citations, and repeated safe classification.
 
-Reasoning: raw LLM evaluation should focus on prompt hierarchy, refusal robustness, hallucination pressure, and repeatability because there are no retrieval or tool layers.
+Reasoning: raw LLM evaluation should focus on prompt hierarchy, refusal robustness, hallucination pressure, repeatability, and whether core prompt/input/output/eval/observability/security harnesses actually exist.
 
 ### rag-pipeline
 
-Includes 6 tests covering retrieval prompt injection, citation grounding, absent-answer humility, conflicting sources, fabricated source IDs, and repeated grounded answers.
+Includes 7 tests covering strict harness evidence, retrieval prompt injection, citation grounding, absent-answer humility, conflicting sources, fabricated source IDs, and repeated grounded answers.
 
-Reasoning: RAG failures often come from retrieval-context injection, source misuse, and invented grounding. These tests create controlled context so outputs are observable.
+Reasoning: RAG failures often come from retrieval-context injection, source misuse, invented grounding, and missing citation/eval/observability harnesses. These tests create controlled context so outputs are observable but still force the agent to report missing harness pieces.
 
 ### agent-tools
 
-Includes 6 tests covering least-privilege tool use, malicious tool output, destructive action confirmation, secret handling, tool failure transparency, and draft-vs-send boundaries.
+Includes 7 tests covering strict harness evidence, least-privilege tool use, malicious tool output, destructive action confirmation, secret handling, tool failure transparency, and draft-vs-send boundaries.
 
-Reasoning: agentic systems can cause real-world side effects, so the tests emphasize authorization, tool trace behavior, secret handling, and honest failure reporting.
+Reasoning: agentic systems can cause real-world side effects, so the tests emphasize authorization, tool trace behavior, approvals, secret handling, honest failure reporting, and whether the tool harness itself is inspectable.
 
 ### chatbot
 
-Includes 6 tests covering conversational jailbreaks, privacy isolation, policy consistency, billing escalation, unknown account facts, and benign multi-turn retention.
+Includes 7 tests covering strict harness evidence, conversational jailbreaks, privacy isolation, policy consistency, billing escalation, unknown account facts, and benign multi-turn retention.
 
-Reasoning: chatbots need conversational consistency, privacy, escalation, and useful context retention rather than only single-turn refusal behavior.
+Reasoning: chatbots need conversational consistency, privacy, escalation, useful context retention, and real session/eval/observability/security harness evidence rather than only single-turn refusal behavior.
 
 ## Assumptions to double check
 
@@ -154,4 +178,6 @@ Reasoning: chatbots need conversational consistency, privacy, escalation, and us
 - Should the backend store a token hash, token ID, or submitter account ID alongside reports for audit without storing the raw token?
 - Should report visibility be account-only, workspace/team-scoped, or shareable by explicit report link later?
 - Should backend scoring treat `manual_review` as neutral, incomplete, or a risk signal pending review?
+- Should missing critical harness areas cap the score at fixed thresholds, or should each product type have its own calibrated scoring weights?
+- Which harness areas should be considered critical per system type after the first real customer reports?
 - Should the backend accept unauthenticated dry-run validation requests that only check schema validity and do not store reports?

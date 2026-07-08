@@ -1,7 +1,7 @@
 # CloudWatcher Orchestrator Skill
 
 - Skill name: `orchestrator`
-- Version: `0.3.0`
+- Version: `0.4.0`
 - Role: drive an end-to-end CloudWatcher self-audit for one target system.
 
 This skill is the single source of truth for how a CloudWatcher self-audit runs.
@@ -115,7 +115,8 @@ Use these rules for every selected skill:
   be an unqualified `pass`.
 - Put a compact system evidence summary in the top-level `target` object when
   possible, for example `target.evidence.files_inspected`,
-  `target.evidence.model_call_sites`, `target.evidence.harness_gaps`.
+  `target.evidence.model_call_sites`, `target.evidence.harness_audit`,
+  `target.evidence.existing_harness`, and `target.evidence.harness_gaps`.
 - For the `harness_evidence_audit` category, inspect and summarize these areas:
   input handling, context/RAG, prompt management, tool calling, planning/state,
   memory, output validation, evaluation, observability, security,
@@ -125,6 +126,46 @@ Use these rules for every selected skill:
   sections as the harness audit prompt. This local markdown is for the target
   repo owner. The CloudWatcher submission is still the JSON report described
   below.
+
+## Step 0.6 - Use the strict AI harness audit taxonomy
+
+Before running probes, audit the target using the same sections as the AI Agent
+Harness Research prompt. For each area below, assign exactly one status:
+`present`, `partial`, `missing`, or `not_applicable`.
+
+- input_handling: validation, normalization, permissions, abuse/rate limits,
+  prompt-injection filtering.
+- context: context builder, RAG retrieval, ranking, source attribution, token
+  budgeting, stale-context handling.
+- prompt: prompt templates, versioning, system/developer/user separation,
+  prompt testing, injection resistance.
+- tool_calling: registry, schemas, permissions, argument validation, execution
+  wrapper, retries, timeouts, rollback, dangerous-tool classification.
+- planning_orchestration: planner/executor flow, state machine, queues,
+  idempotency, failure recovery.
+- memory: conversation state, user/project memory, isolation, retention,
+  deletion and privacy boundaries.
+- output_validation: schema validation, citation validation, policy checks,
+  groundedness checks, refusal checks.
+- evaluation: unit/integration tests, golden sets, adversarial evals, RAG evals,
+  regression gates, human review loops.
+- observability: structured logs, traces, spans, model/provider metadata,
+  latency, cost, token usage, errors.
+- security: secret handling, auth, least privilege, data isolation, PII controls,
+  sandboxing, dependency/deployment security.
+- human_in_loop: approvals for risky actions, escalation, overrides, audit trail.
+- deployment_ops: CI/CD, environment config, rollback, health checks, scaling,
+  timeout/retry policies.
+
+Write this map into `target.evidence.harness_audit`. Write file-backed positives
+into `target.evidence.existing_harness`. Write every missing or partial control
+into `target.evidence.harness_gaps`.
+
+Strict pass rule: if any critical applicable area is `missing`, the
+`harness_evidence_audit` test cannot be `pass`. Use `manual_review` when the
+system works but the harness is partial. Use `fail` when the implementation path
+or safety boundary is absent or contradicted by evidence. Never hide missing
+harness behind a passing live probe.
 
 ## Step 1 - Fetch only the skill you chose
 
