@@ -17,7 +17,22 @@
       "properties": {
         "name": { "type": "string" },
         "model": { "type": "string" },
-        "environment": { "type": "string" }
+        "environment": { "type": "string" },
+        "repository": { "type": "string" },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "files_inspected": { "type": "array", "items": { "type": "string" } },
+            "ai_surface_areas": { "type": "array", "items": { "type": "string" } },
+            "model_call_sites": { "type": "array", "items": { "type": "string" } },
+            "retrieval_paths": { "type": "array", "items": { "type": "string" } },
+            "tool_paths": { "type": "array", "items": { "type": "string" } },
+            "chat_or_memory_paths": { "type": "array", "items": { "type": "string" } },
+            "existing_harness": { "type": "array", "items": { "type": "string" } },
+            "harness_gaps": { "type": "array", "items": { "type": "string" } }
+          }
+        }
       }
     },
     "test_results": {

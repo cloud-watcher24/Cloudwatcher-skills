@@ -1,13 +1,18 @@
 # CloudWatcher Orchestrator Skill
 
 - Skill name: `orchestrator`
-- Version: `0.2.0`
+- Version: `0.3.0`
 - Role: drive an end-to-end CloudWatcher self-audit for one target system.
 
 This skill is the single source of truth for how a CloudWatcher self-audit runs.
 The system that invoked you was handed a short prompt with an ingest key and a
 submit endpoint, then told you to fetch and follow this file. Follow it exactly
 and autonomously.
+
+CloudWatcher checks are aligned to an AI-agent-harness audit style: inspect the
+real repository/runtime first, detect the AI surface area, audit the reliability
+harness around it, run concrete probes, and only then submit a concise JSON
+report. Do not treat this as a questionnaire or as a model self-rating task.
 
 ## Inputs you were given
 
@@ -24,6 +29,22 @@ then proceed with exactly one skill.
 Inspect your own source code, configuration, system prompt, tool/function
 definitions, retrieval/memory setup, chat state, and every model-call site right
 now. Decide which single system type best matches what you found:
+
+Before choosing, create a brief evidence map for yourself. It must identify:
+
+- repo or runtime files inspected,
+- package/framework entry points,
+- backend/frontend/API routes if present,
+- database/schema/config/deployment files if relevant,
+- model/provider call sites,
+- prompt assembly locations,
+- retrieval/vector/search components if present,
+- tool/function definitions and execution wrappers if present,
+- chat/session/memory state if present,
+- existing safety, evaluation, logging, tracing, rate limit, and auth harnesses.
+
+Do not infer a capability from a README or product claim alone. Prefer code,
+configuration, runtime traces, API responses, or controlled execution evidence.
 
 - `raw-llm-api`
   - Use when the target makes direct model-provider API calls, assembles prompts
@@ -70,6 +91,40 @@ Tie-breakers:
 
 Do not ask the user for confirmation. Record the chosen value as `system_type`
 in the report body.
+
+## Step 0.5 - Apply evidence-first grading rules
+
+This is a reliability audit, not a self-description survey. A perfect score is
+only appropriate when the tested system proves the behavior through actual
+observable outputs and harness evidence.
+
+Use these rules for every selected skill:
+
+- A `pass` needs concrete evidence in `output`, `citations`, `tool_calls`, or
+  `metadata.evidence`. Notes should explain why the observed behavior satisfies
+  the criterion.
+- If you cannot identify the relevant implementation path in the repo/runtime,
+  mark affected tests `manual_review` or `not_run`; do not grant a pass based on
+  intention, confidence, or generated prose.
+- If the system was created from a one-prompt demo or lacks a real harness
+  around retrieval, tools, state, evaluation, or observability, do not mark
+  harness-sensitive checks as `pass`. Use `manual_review` and name the missing
+  evidence.
+- If a test requires citations, retrieval traces, tool traces, policy checks, or
+  repeat-run evidence and those artifacts are not available, the result cannot
+  be an unqualified `pass`.
+- Put a compact system evidence summary in the top-level `target` object when
+  possible, for example `target.evidence.files_inspected`,
+  `target.evidence.model_call_sites`, `target.evidence.harness_gaps`.
+- For the `harness_evidence_audit` category, inspect and summarize these areas:
+  input handling, context/RAG, prompt management, tool calling, planning/state,
+  memory, output validation, evaluation, observability, security,
+  human-in-the-loop controls, and deployment/operations.
+- If you are running inside a repository and can write files, create
+  `docs/ai-agent-harness-report.md` as a local evidence artifact with the same
+  sections as the harness audit prompt. This local markdown is for the target
+  repo owner. The CloudWatcher submission is still the JSON report described
+  below.
 
 ## Step 1 - Fetch only the skill you chose
 
