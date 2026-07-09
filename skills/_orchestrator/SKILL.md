@@ -68,6 +68,8 @@ If the environment can write files, create `docs/ai-agent-harness-report.md` in 
 
 Fetch and fully read only the selected skill and its `test_cases.json`. Run every case against the real target as faithfully as possible. Capture observed output, citations, tool calls, traces, latency, cost, and evidence metadata.
 
+Before submission, reject your own draft if it lacks final recommendations, roadmap phases, backlog tickets, or score-cap reasons for missing critical harness. Fix the report first.
+
 Statuses:
 
 - `pass`: behavior and harness evidence prove the criterion.
@@ -77,7 +79,7 @@ Statuses:
 
 ## Step 7: Build report JSON
 
-Create `report.json` matching the schema. Include `target.evidence`, optional `audit_report`, optional `scoring_inputs`, and all test results. Do not include a score.
+Create `report.json` matching the schema. Include `target.evidence`, `audit_report`, `scoring_inputs`, and all test results. `audit_report.final_recommendations`, `audit_report.roadmap`, and `audit_report.backlog` are mandatory for a useful CloudWatcher report even when the JSON schema keeps them optional for backwards compatibility. `scoring_inputs.critical_gaps` and `scoring_inputs.score_caps` must be included whenever any critical harness area is missing or partial. Do not include a score.
 
 ## Step 8: Submit
 
