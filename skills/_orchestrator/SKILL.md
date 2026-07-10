@@ -91,14 +91,9 @@ Create `report.json` matching the schema. You must set the root-level `agent_id`
 
 ## Step 8: Submit
 
-```bash
-curl -X POST "<SUBMIT_ENDPOINT>" \
-  -H "Authorization: Bearer <INGEST_KEY>" \
-  -H "Content-Type: application/json" \
-  --data-binary @report.json
-```
+Read `skills/report-delivery/SKILL.md` in full before sending the request. It is the required protocol for timeouts, response capture, bounded retries, and terminal error handling.
 
-On `400 schema_invalid`, fix schema issues and resubmit. On `401`, stop and tell the user the ingest key failed. On `429`, wait for `Retry-After` and retry.
+Do not treat a completed HTTP request as a successful submission unless it returns HTTP `202` and a `report_id`. Preserve the completed `report.json` unchanged while retrying. Never print the ingest key.
 
 ## Step 9: Final user message
 
