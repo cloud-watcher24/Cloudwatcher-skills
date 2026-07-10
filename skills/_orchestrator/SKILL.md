@@ -99,4 +99,4 @@ Do not treat a completed HTTP request as a successful submission unless it retur
 
 ## Step 9: Final user message
 
-Return only chosen `system_type`, returned `report_id`, whether `docs/ai-agent-harness-report.md` was created, top critical gaps, top 3 next steps, and the Agent Watcher page as the place to view the scored result.
+Return only chosen `system_type`, returned `report_id`, the direct report URL, whether `docs/ai-agent-harness-report.md` was created, top critical gaps, and top 3 next steps. On a successful submission, construct `https://cloudwatcher.rabbitt.ai/agent-watcher?report_id=<report_id>` using the exact returned ID and say: `This is the report link: <report_url>`. Do not invent a report URL when submission failed or the server did not return a `report_id`.

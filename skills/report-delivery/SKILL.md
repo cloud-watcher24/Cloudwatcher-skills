@@ -57,4 +57,4 @@ If a request times out after bytes may have been sent, delivery is ambiguous and
 
 ## Final outcome
 
-On success, return the returned `report_id` and state that the report is available in Agent Watcher. On failure, state the HTTP status or transport failure, server `code` if present, retry attempts, and the exact next action. Never invent a report ID.
+On success, construct the report link as `https://cloudwatcher.rabbitt.ai/agent-watcher?report_id=<report_id>`, replacing `<report_id>` with the exact returned value. Return the `report_id` and this exact sentence: `This is the report link: <report_url>`. State that the report is available in Agent Watcher. On failure, state the HTTP status or transport failure, server `code` if present, retry attempts, and the exact next action. Never invent a report ID or report URL.
