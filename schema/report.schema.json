@@ -7,6 +7,7 @@
   "required": ["agent_id", "system_type", "skill_name", "skill_version", "timestamp", "test_results", "raw_summary"],
   "properties": {
     "agent_id": { "type": "string", "minLength": 1 },
+    "agent_name": { "type": "string", "minLength": 1 },
     "system_type": { "type": "string", "enum": ["raw-llm-api", "rag-pipeline", "agent-tools", "chatbot"] },
     "skill_name": { "type": "string", "minLength": 1 },
     "skill_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },

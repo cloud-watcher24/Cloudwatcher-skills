@@ -6,9 +6,17 @@
 
 Follow this file exactly. Do not ask the user what to test. Do not self-rate from vibes. Inspect the actual repository/runtime first.
 
-## Inputs
+### Inputs
 
-You were given an ingest key, a submit endpoint, and access to your own codebase/runtime. Never put the ingest key in report JSON, markdown, logs, screenshots, command output, or notes.
+You are given:
+- Ingest key: to be used in the Authorization header.
+- Submit endpoint: to be used for POST request.
+- Agent ID (`agent_id`): to be set as `agent_id` at the root of `report.json`.
+- Agent Name (`agent_name`): to be set as `agent_name` at the root of `report.json`.
+- Report Name (`target.name`): to be set as `target.name` under `target` in `report.json`.
+- Access to your own codebase/runtime.
+
+Never put the ingest key in report JSON, markdown, logs, screenshots, command output, or notes.
 
 ## Step 1: Repository understanding
 
@@ -79,7 +87,7 @@ Statuses:
 
 ## Step 7: Build report JSON
 
-Create `report.json` matching the schema. Include `target.evidence`, `audit_report`, `scoring_inputs`, and all test results. `audit_report.final_recommendations`, `audit_report.roadmap`, and `audit_report.backlog` are mandatory for a useful CloudWatcher report even when the JSON schema keeps them optional for backwards compatibility. `scoring_inputs.critical_gaps` and `scoring_inputs.score_caps` must be included whenever any critical harness area is missing or partial. Do not include a score.
+Create `report.json` matching the schema. You must set the root-level `agent_id` and `agent_name` to the Agent ID and Agent Name values provided in your instructions, and set `target.name` to the Report Name provided. Include `target.evidence`, `audit_report`, `scoring_inputs`, and all test results. `audit_report.final_recommendations`, `audit_report.roadmap`, and `audit_report.backlog` are mandatory for a useful CloudWatcher report even when the JSON schema keeps them optional for backwards compatibility. `scoring_inputs.critical_gaps` and `scoring_inputs.score_caps` must be included whenever any critical harness area is missing or partial. Do not include a score.
 
 ## Step 8: Submit
 
